@@ -1,0 +1,235 @@
+import React, { useEffect, useState } from "react";
+import {
+  Table,
+  Button,
+  Input,
+  message,
+  Card,
+  Space,
+  Typography,
+  Modal,
+  Form,
+  Popconfirm,
+  DatePicker
+} from "antd";
+import {
+  SearchOutlined,
+  DeleteOutlined,
+  AppstoreOutlined,
+  EditOutlined
+} from "@ant-design/icons";
+import axios from "axios";
+import dayjs from "dayjs";
+
+const { Title } = Typography;
+
+const InventoryPage = () => {
+  const [form] = Form.useForm();
+  const [productos, setProductos] = useState([]);
+  const [filtered, setFiltered] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [visible, setVisible] = useState(false);
+  const [search, setSearch] = useState("");
+
+  const fetchProductos = async () => {
+    setLoading(true);
+    try {
+      const res = await axios.get("http://localhost:9000/api/products", {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+      });
+      setProductos(res.data.data || []);
+      setFiltered(res.data.data || []);
+    } catch (error) {
+      console.error("Error:", error);
+      message.error("Error al cargar productos");
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchProductos();
+  }, []);
+
+  useEffect(() => {
+    const term = search.toLowerCase();
+    const filteredData = productos.filter(
+      (p) =>
+        (p.name?.toLowerCase().includes(term) || "") ||
+        (p.type?.toLowerCase().includes(term) || "")
+    );
+    setFiltered(filteredData);
+  }, [search, productos]);
+
+  const handleCreate = () => {
+    form.resetFields();
+    setEditing(null);
+    setVisible(true);
+  };
+
+  const handleEdit = (record) => {
+    form.setFieldsValue({
+      ...record,
+      entryDate: record.entryDate ? dayjs(record.entryDate) : null
+    });
+    setEditing(record);
+    setVisible(true);
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      const tokenData = JSON.parse(localStorage.getItem('userData'));
+      const token = tokenData?.userToken || localStorage.getItem('token');
+      await axios.delete(`http://localhost:9000/api/products/${id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      message.success("Producto eliminado");
+      fetchProductos();
+    } catch (error) {
+      message.error("Error al eliminar");
+    }
+  };
+
+  const onFinish = async (values) => {
+    try {
+      const formattedValues = {
+        name: values.name,
+        description: values.description,
+        type: values.type,
+        quantity: parseInt(values.quantity) || 0,
+        stock: parseInt(values.stock) || 0,
+        price: parseFloat(values.price) || 0,
+        category: values.category || "Otros",
+        entryDate: values.entryDate ? values.entryDate.toISOString() : new Date().toISOString()
+      };
+
+      const tokenData = JSON.parse(localStorage.getItem('userData'));
+      const token = tokenData?.userToken || localStorage.getItem('token');
+
+      if (editing) {
+        await axios.put(
+          `http://localhost:9000/api/products/${editing._id}`, 
+          formattedValues, 
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        message.success("Producto actualizado");
+      } else {
+        await axios.post(
+          "http://localhost:9000/api/products", 
+          formattedValues, 
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        message.success("Producto creado");
+      }
+      
+      setVisible(false);
+      fetchProductos();
+    } catch (error) {
+      console.error("Error completo:", error.response?.data);
+      message.error(error.response?.data?.message || "Error al guardar");
+    }
+  };
+
+  const columns = [
+    {
+      title: "",
+      dataIndex: "icon",
+      width: 50,
+      render: () => <AppstoreOutlined style={{ fontSize: 22, color: "#1890ff" }} />
+    },
+    { title: "Nombre", dataIndex: "name" },
+    { title: "Descripción", dataIndex: "description" },
+    { title: "Tipo", dataIndex: "type" },
+    { title: "Cantidad", dataIndex: "quantity" },
+    { title: "Fecha de Ingreso", dataIndex: "entryDate" },
+    {
+      title: "Acciones",
+      align: "center",
+      render: (_, record) => (
+        <Space>
+          <Button
+            icon={<EditOutlined />}
+            onClick={() => handleEdit(record)}
+            type="primary"
+          />
+          <Popconfirm
+            title="¿Eliminar?"
+            onConfirm={() => handleDelete(record._id)}
+            okText="Sí"
+            cancelText="No"
+          >
+            <Button danger type="primary" icon={<DeleteOutlined />} />
+          </Popconfirm>
+        </Space>
+      )
+    }
+  ];
+
+  return (
+    <div>
+      <Card style={{ maxWidth: 1100, margin: "0 auto", borderRadius: 12 }}>
+        <Title level={2} style={{ marginBottom: 24, textAlign: "center" }}>
+          Inventario
+        </Title>
+        <Space style={{ marginBottom: 24 }}>
+          <Button type="primary" onClick={handleCreate}>
+            Agregar Producto
+          </Button>
+          <Input
+            prefix={<SearchOutlined />}
+            placeholder="Buscar..."
+            style={{ maxWidth: 350 }}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            allowClear
+          />
+        </Space>
+        <Table
+          rowKey="_id"
+          loading={loading}
+          columns={columns}
+          dataSource={filtered}
+          pagination={{ pageSize: 6 }}
+          bordered
+        />
+      </Card>
+
+      <Modal
+        title={editing ? "Editar Producto" : "Agregar Producto"}
+        open={visible}
+        onCancel={() => setVisible(false)}
+        onOk={() => form.submit()}
+        okText={editing ? "Actualizar" : "Crear"}
+      >
+        <Form form={form} layout="vertical" onFinish={onFinish}>
+          <Form.Item name="name" label="Nombre" rules={[{ required: true }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item name="description" label="Descripción" rules={[{ required: true }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item name="category" label="Categoría" rules={[{ required: true }]}>
+            <Input placeholder="Ej: Medicamentos, Alimentos, etc." />
+          </Form.Item>
+          <Form.Item name="type" label="Tipo" rules={[{ required: true }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item name="stock" label="Stock" rules={[{ required: true }]}>
+            <Input type="number" />
+          </Form.Item>
+          <Form.Item name="quantity" label="Cantidad Mínima" rules={[{ required: true }]}>
+            <Input type="number" />
+          </Form.Item>
+          <Form.Item name="price" label="Precio" rules={[{ required: true }]}>
+            <Input type="number" step="0.01" />
+          </Form.Item>
+          <Form.Item name="entryDate" label="Fecha" rules={[{ required: true }]}>
+            <DatePicker style={{ width: "100%" }} />
+          </Form.Item>
+        </Form>
+      </Modal>
+    </div>
+  );
+};
+
+export default InventoryPage;
