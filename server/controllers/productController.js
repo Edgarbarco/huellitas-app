@@ -1,4 +1,4 @@
-const Product = require('../models/productmodel');
+const Product = require('../models/productModel.js');
 
 // Obtener todos los productos
 exports.getProducts = async (req, res) => {
