@@ -1,5 +1,5 @@
 const Notification = require('../models/notificationModel');
-const Product = require('../models/productmodel');
+const Product = require('../models/productModel.js');
 const User = require('../models/UserModel');
 const emailService = require('../services/emailService');
 

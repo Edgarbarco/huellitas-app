@@ -1,6 +1,6 @@
 const Appointment = require('../models/appointmentModel');
 const Pet = require('../models/petModel');
-const Product = require('../models/productmodel');
+const Product = require('../models/productModel.js');
 const User = require('../models/UserModel');
 const Notification = require('../models/notificationModel');
 const Metric = require('../models/metricsModel');
