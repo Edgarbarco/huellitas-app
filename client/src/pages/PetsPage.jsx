@@ -50,7 +50,7 @@ const PetsPage = () => {
     setLoading(true);
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/pets`,
+        `${import.meta.env.VITE_API_URL}/api/pets`,
         {
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -103,8 +103,8 @@ const PetsPage = () => {
       };
 
       const url = editingPet
-        ? `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/pets/${editingPet._id}`
-        : `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/pets`;
+        ? `${import.meta.env.VITE_API_URL}/api/pets/${editingPet._id}`
+        : `${import.meta.env.VITE_API_URL}/api/pets`;
 
       const method = editingPet ? 'PUT' : 'POST';
 
@@ -227,7 +227,7 @@ const PetsPage = () => {
 
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/pets/${petId}`,
+        `${import.meta.env.VITE_API_URL}/api/pets/${petId}`,
         {
           method: 'DELETE',
           headers: {

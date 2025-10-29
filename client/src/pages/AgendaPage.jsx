@@ -35,7 +35,7 @@ const AgendaPage = () => {
     // Aquí se obtiene el historial de citas del backend
     const fetchAppointments = async () => {
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/history`);
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/history`);
         if (response.ok) {
           const data = await response.json();
           setAppointments(data || []);
@@ -78,7 +78,7 @@ const AgendaPage = () => {
 
   return (
     <div style={{ padding: 24 }}>
-      <Card style={{ width: '100%', maxWidth: 1100, margin: '-25px auto', boxShadow: '0 2px 8px #f0f1f2' }}>
+      <Card style={{ width: '100%', maxWidth: 950, margin: '-25px auto', boxShadow: '0 2px 8px #f0f1f2' }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: 24 }}>
           <Title level={2} style={{ margin: 0, textAlign: 'center' }}>Agenda de Citas</Title>
         </div>

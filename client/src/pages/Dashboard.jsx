@@ -1,144 +1,182 @@
 import React, { useEffect, useState } from 'react';
-import { message, Avatar, Typography, Card } from 'antd';
-import { UserOutlined } from '@ant-design/icons';
+import { message, Avatar, Typography, Button, Space, Tag } from 'antd';
+import { UserOutlined, LogoutOutlined, CrownOutlined, UserAddOutlined } from '@ant-design/icons';
+import axios from 'axios';
 import Sidebar from '../components/Sidebar';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 
-const NAVBAR_HEIGHT = 64;
-const SIDEBAR_WIDTH = 250;
+const NAVBAR_HEIGHT = 60;
+const SIDEBAR_WIDTH = 0;
 
 const Dashboard = () => {
   const [userData, setUserData] = useState(null);
-  const location = useLocation();
+  const { userData: authUserData, logout } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchUserData = async () => {
       try {
         const storedData = JSON.parse(localStorage.getItem('userData'));
         const token = storedData?.userToken;
-        if (!token) throw new Error('No hay token');
+        const user = storedData?.user;
+        
+        if (!token) {
+          throw new Error('No hay token');
+        }
 
-        const config = { headers: { Authorization: `Bearer ${token}` } };
-        const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/users/me`, config);
-        const data = await response.json();
+        if (user) {
+          setUserData(user);
+          return;
+        }
 
-        setUserData(data.user || data);
-        message.success("Datos del usuario cargados exitosamente");
+        const config = { 
+          headers: { Authorization: `Bearer ${token}` } 
+        };
+        
+        const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/user/profile`, config);
+
+        if (response.data) {
+          setUserData(response.data);
+        }
       } catch (error) {
-        message.error("Error al cargar los datos del usuario");
+        console.error('Error al obtener los datos del usuario:', error);
+        
+        if (authUserData) {
+          setUserData(authUserData);
+        }
       }
     };
 
     fetchUserData();
-  }, []);
+  }, [authUserData]);
+
+  const handleLogout = () => {
+    logout();
+    message.success('Sesión cerrada exitosamente');
+    navigate('/login');
+  };
+
+  // Obtener el rol del usuario
+  const userRole = userData?.role || 'user';
+  const isAdmin = userRole === 'admin';
 
   return (
-    <div style={{ minHeight: '100vh', background: '' }}>
-      {/* Navbar arriba, fijo */}
-      <div
-        style={{
-          position: 'fixed',
-          left: 0,
-          top: 0,
-          width: '100%',
-          zIndex: 100,
-          background: '#fff',
-          borderBottom: '1px solid #f0f0f0',
-          boxShadow: '0 2px 8px #00000010',
-          padding: '0 32px',
-          height: NAVBAR_HEIGHT,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between'
-        }}
-      >
-        <Typography.Title level={3} style={{ margin: 0, color: '#1890ff', letterSpacing: 1 }}>
-          <img
-              src="https://cdn-icons-png.flaticon.com/512/616/616408.png"
-              alt="logo"
-              style={{ width: 40, height: 40, marginRight: 3 }}
-            />
-          HuellitasApp
-        </Typography.Title>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <Avatar size={40} icon={<UserOutlined />} />
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <Typography.Text strong>
-              {userData?.name || 'Cargando...'}
-            </Typography.Text>
-            <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-              {userData?.email || ''}
-            </Typography.Text>
-          </div>
-        </div>
-      </div>
-      {/* Sidebar debajo del navbar */}
-      <Sidebar />
-      {/* Contenido principal */}
-      <div
-        style={{
-          marginLeft: SIDEBAR_WIDTH,
-          padding: 0,
-          paddingTop: NAVBAR_HEIGHT,
-          minHeight: 'calc(100vh - 64px)',
-          background: '',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: location.pathname === "/dashboard" ? "center" : "flex-start"
-        }}
-      >
-        {location.pathname === "/dashboard" ? (
-          <div style={{
-            width: '100%',
-            height: 'calc(100vh - 64px)',
+    <div style={{ display: 'flex', height: '100vh' }}>
+      <Sidebar width={SIDEBAR_WIDTH} />
+      <div style={{ marginLeft: SIDEBAR_WIDTH, flex: 1 }}>
+        {/* Navbar mejorado */}
+        <div
+          style={{
+            height: NAVBAR_HEIGHT,
+            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 10%)',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center'
-          }}>
-            <Card
-              style={{
-                maxWidth: 600,
-                width: '100%',
-                borderRadius: 16,
-                boxShadow: "0 4px 24px #00000015",
-                background: "linear-gradient(135deg, #e0f7fa 0%, #fff 100%)",
-                border: "none",
-                overflow: "hidden"
+            justifyContent: 'space-between',
+            padding: '0 3px',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+          }}
+        >
+          {/* Logo y nombre de la app - IZQUIERDA */}
+          <Space align="center" size="large">
+            <img
+              src="https://cdn-icons-png.flaticon.com/512/616/616408.png"
+              alt="HuellitasApp"
+              style={{ 
+                width: 45, 
+                height: 45,
+                filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.2))',
               }}
-              bodyStyle={{ padding: 40, textAlign: "center" }}
+            />
+            <Typography.Title 
+              level={4} 
+              style={{ 
+                margin: 0, 
+                color: '#fff', 
+                fontWeight: 400,
+                letterSpacing: 1,
+                textShadow: '2px 2px 4px rgba(0,0,0,0.2)',
+              }}
             >
-              <div style={{ marginBottom: 24 }}>
-                <img
-                  src="https://cdn-icons-png.flaticon.com/512/616/616408.png"
-                  alt="Bienvenida"
-                  style={{
-                    width: 120,
-                    height: 120,
-                    borderRadius: "50%",
-                    boxShadow: "0 4px 24px #1890ff33",
-                    marginBottom: 16,
-                    transition: "transform 0.3s",
-                    filter: "drop-shadow(0 0 12px #1890ff66)"
-                  }}
-                  className="welcome-img"
-                />
-              </div>
-              <Typography.Title level={2} style={{ color: "#1890ff", marginBottom: 8 }}>
-                ¡Bienvenido{userData?.name ? `, ${userData.name}` : ''}!
-              </Typography.Title>
-              <Typography.Text style={{ fontSize: 18, color: "#555" }}>
-                Este es el panel principal de <b>HuellitasApp</b>.<br />
-                Administra tu inventario, usuarios y el historial de citas de manera sencilla y rápida.<br />
-                ¡Gracias por ser parte de nuestra comunidad!
+              HUELLITAS APP
+            </Typography.Title>
+          </Space>
+
+          {/* Perfil y botón cerrar sesión - DERECHA */}
+          <Space
+            size="middle"
+            style={{
+              background: 'rgba(255,255,255,0.95)',
+              padding: '8px 25px',
+              borderRadius: 30,
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+            }}
+          >
+            <Avatar
+              size={40}
+              icon={<UserOutlined />}
+              src={userData?.avatar}
+              style={{ 
+                backgroundColor: isAdmin ? '#faad14' : 'blue',
+                border: '2px solid #fff',
+                boxShadow: '0 2px 8px rgba(0,0,0,9.90)',
+              }}
+            />
+            
+            {/* Nombre y Rol */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2.8 }}>
+              <Typography.Text 
+                strong 
+                style={{ 
+                  fontSize: 15,
+                  color: '#333',
+                  lineHeight: 1.0,
+                }}
+              >
+                Hola, {userData?.name || 'Usuario'}
               </Typography.Text>
-            </Card>
-          </div>
-        ) : (
-          <div style={{ padding: 20, width: '100%' }}>
-            <Outlet />
-          </div>
-        )}
+              
+              {/* Badge del Rol */}
+              <Tag 
+                icon={isAdmin ? <CrownOutlined /> : <UserAddOutlined />}
+                color={isAdmin ? 'gold' : 'blue'}
+                style={{ 
+                  margin: 0,
+                  fontSize: 11,
+                  fontWeight: 600,
+                  width: 'fit-content',
+                }}
+              >
+                {isAdmin ? 'ADMIN' : 'USER'}
+              </Tag>
+            </div>
+
+            <Button
+              type="primary"
+              danger
+              icon={<LogoutOutlined />}
+              onClick={handleLogout}
+              style={{
+                borderRadius: 50,
+                fontWeight: 500,
+              }}
+            >
+              Cerrar Sesión
+            </Button>
+          </Space>
+        </div>
+
+        {/* Contenido principal */}
+        <div 
+          style={{ 
+            padding: 40,  
+            background: '#f0f2f5', 
+            minHeight: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
+            overflowY: 'auto',
+          }}
+        >
+          <Outlet />
+        </div>
       </div>
     </div>
   );

@@ -18,7 +18,7 @@ export const NotificationProvider = ({ children }) => {
     try {
       const queryParams = new URLSearchParams(params).toString();
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/notifications?${queryParams}`,
+        `${import.meta.env.VITE_API_URL}/api/notifications?${queryParams}`,
         {
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -46,7 +46,7 @@ export const NotificationProvider = ({ children }) => {
 
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/notifications/unread-count`,
+        `${import.meta.env.VITE_API_URL}/api/notifications/unread-count`,
         {
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -70,7 +70,7 @@ export const NotificationProvider = ({ children }) => {
 
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/notifications/${notificationId}/read`,
+        `${import.meta.env.VITE_API_URL}/api/notifications/${notificationId}/read`,
         {
           method: 'PUT',
           headers: {
@@ -102,7 +102,7 @@ export const NotificationProvider = ({ children }) => {
 
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/notifications/mark-all-read`,
+        `${import.meta.env.VITE_API_URL}/api/notifications/mark-all-read`,
         {
           method: 'PUT',
           headers: {
@@ -129,7 +129,7 @@ export const NotificationProvider = ({ children }) => {
 
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/notifications/${notificationId}`,
+        `${import.meta.env.VITE_API_URL}/api/notifications/${notificationId}`,
         {
           method: 'DELETE',
           headers: {
@@ -181,7 +181,7 @@ export const NotificationProvider = ({ children }) => {
 
     try {
       const es = new EventSource(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/notifications/events?token=${token}`
+        `${import.meta.env.VITE_API_URL}/api/notifications/events?token=${token}`
       );
 
       es.onopen = () => {

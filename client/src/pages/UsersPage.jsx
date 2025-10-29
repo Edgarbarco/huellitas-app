@@ -18,7 +18,7 @@ const UsersPage = () => {
       const token = storedData?.userToken;
       if (!token) throw new Error('No hay token');
 
-      const res = await axios.get("http://localhost:9000/api/users", {
+      const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/users`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -38,7 +38,7 @@ const UsersPage = () => {
       const token = storedData?.userToken;
       if (!token) throw new Error('No hay token');
 
-      await axios.delete(`http://localhost:9000/api/users/${id}`, {
+      await axios.delete(`${import.meta.env.VITE_API_URL}/api/users/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -57,7 +57,7 @@ const UsersPage = () => {
       if (!token) throw new Error('No hay token');
 
       await axios.patch(
-        `http://localhost:9000/api/users/${id}/estado`,
+        `${import.meta.env.VITE_API_URL}/api/users/${id}/estado`,
         { activo: !currentStatus },
         {
           headers: {
@@ -138,7 +138,7 @@ const UsersPage = () => {
     <div>
       <Card
         style={{
-          maxWidth: 1100,
+          maxWidth: 950,
           margin: "0 auto",
           borderRadius: 12,
           boxShadow: "0 2px 12px #00000010"

@@ -34,7 +34,7 @@ const AppointmentCalendar = () => {
       const endOfMonth = date.endOf('month').toISOString();
 
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/appointments?startDate=${startOfMonth}&endDate=${endOfMonth}`,
+        `${import.meta.env.VITE_API_URL}/api/appointments?startDate=${startOfMonth}&endDate=${endOfMonth}`,
         {
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -159,8 +159,8 @@ const AppointmentCalendar = () => {
       delete appointmentData.appointmentTime; // Remover campo temporal
 
       const url = editingAppointment
-        ? `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/appointments/${editingAppointment._id}`
-        : `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/appointments`;
+        ? `${import.meta.env.VITE_API_URL}/api/appointments/${editingAppointment._id}`
+        : `${import.meta.env.VITE_API_URL}/api/appointments`;
 
       const method = editingAppointment ? 'PUT' : 'POST';
 

@@ -45,7 +45,7 @@ const HistoryPage = () => {
       console.log("Token de usuario:", token);
       if (!token) throw new Error("No hay token");
 
-      const res = await axios.get("http://localhost:9000/api/history", {
+      const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/history`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -102,7 +102,7 @@ const HistoryPage = () => {
       const token = storedData?.userToken;
       if (!token) throw new Error("No hay token");
 
-      await axios.delete(`http://localhost:9000/api/history/${id}`, {
+      await axios.delete(`${import.meta.env.VITE_API_URL}/api/history/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -122,7 +122,7 @@ const HistoryPage = () => {
       if (!token) throw new Error("No hay token");
 
       await axios.put(
-        `http://localhost:9000/api/history/${id}`,
+        `${import.meta.env.VITE_API_URL}/api/history/${id}`,
         { completed },
         {
           headers: {
@@ -153,7 +153,7 @@ const HistoryPage = () => {
       if (editingRecord) {
         console.log("Editando cita con ID:", editingRecord._id);
         await axios.put(
-          `http://localhost:9000/api/history/${editingRecord._id}`,
+          `${import.meta.env.VITE_API_URL}/api/history/${editingRecord._id}`,
           payload,
           {
             headers: {
@@ -164,7 +164,7 @@ const HistoryPage = () => {
         message.success("Cita actualizada");
       } else {
         console.log("Creando nueva cita...");
-        await axios.post("http://localhost:9000/api/history", payload, {
+        await axios.post(`${import.meta.env.VITE_API_URL}/api/history`, payload, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -290,7 +290,7 @@ const HistoryPage = () => {
     <div>
       <Card
         style={{
-          maxWidth: 1100,
+          maxWidth: 950,
           margin: "0 auto",
           borderRadius: 12,
           boxShadow: "0 2px 12px #00000010",

@@ -9,10 +9,9 @@ const TestPage = () => {
   const testConnection = async (endpoint, description) => {
     try {
       console.log(`Probando: ${description}`);
-      console.log(`URL: ${import.meta.env.VITE_API_URL || 'http://localhost:9000'}${endpoint}`);
 
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}${endpoint}`,
+        `${import.meta.env.VITE_API_URL}${endpoint}`,
         {
           method: 'GET',
           headers: {
@@ -29,7 +28,7 @@ const TestPage = () => {
           success: response.ok,
           status: response.status,
           data: data,
-          url: `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}${endpoint}`
+          url: `${import.meta.env.VITE_API_URL}${endpoint}`
         }
       }));
 
@@ -41,7 +40,7 @@ const TestPage = () => {
         [description]: {
           success: false,
           error: error.message,
-          url: `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}${endpoint}`
+          url: `${import.meta.env.VITE_API_URL}${endpoint}`
         }
       }));
     }
@@ -51,7 +50,7 @@ const TestPage = () => {
     try {
       console.log('Probando login...');
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/auth/login`,
+        `${import.meta.env.VITE_API_URL}/api/auth/login`,
         {
           method: 'POST',
           headers: {
@@ -72,7 +71,7 @@ const TestPage = () => {
           success: response.ok,
           status: response.status,
           data: data,
-          url: `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/auth/login`
+          url: `${import.meta.env.VITE_API_URL}/api/auth/login`
         }
       }));
 
@@ -84,7 +83,7 @@ const TestPage = () => {
         'Login Test': {
           success: false,
           error: error.message,
-          url: `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/auth/login`
+          url: `${import.meta.env.VITE_API_URL}/api/auth/login`
         }
       }));
     }
@@ -99,7 +98,7 @@ const TestPage = () => {
         description={
           <div>
             <p><strong>Frontend URL:</strong> {window.location.origin}</p>
-            <p><strong>API URL:</strong> {import.meta.env.VITE_API_URL || 'http://localhost:9000'}</p>
+            <p><strong>API URL:</strong> {import.meta.env.VITE_API_URL}</p>
             <p><strong>Ambiente:</strong> {import.meta.env.MODE || 'development'}</p>
           </div>
         }

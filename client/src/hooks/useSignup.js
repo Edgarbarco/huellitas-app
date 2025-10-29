@@ -42,7 +42,7 @@ const useSignup = () => {
             };
 
             const res = await fetch(
-                `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/auth/register`, 
+                `${import.meta.env.VITE_API_URL}/api/auth/register`, 
                 {
                     method: 'POST',
                     headers: {
@@ -62,7 +62,7 @@ const useSignup = () => {
             } else {
                 // Manejar el error específico del límite de administradores
                 if (data.errorCode === 'ADMIN_LIMIT_EXCEEDED') {
-                    const errMsg = ' Ya no se pueden crear más administradores. El límite de 3 administradores ha sido alcanzado.';
+                    const errMsg = 'Ya no se pueden crear más administradores. El límite de 3 administradores ha sido alcanzado.';
                     setError(errMsg);
                     message.error(errMsg);
                     throw new Error(errMsg);

@@ -50,7 +50,7 @@ const Register = () => {
   return (
     <div className="auth-page">
       <Navbar />
-      <Card className="form-container" style={{ marginTop: 120, minHeight: '115vh' }}>
+      <Card className="form-container" style={{ marginTop: 120,minHeight: '100vh' }}>
         <Flex gap="large" align="center">
           {/* Formulario */}
           <div style={{ flex: 1 }}>
@@ -227,3 +227,5 @@ const Register = () => {
 };
 
 export default Register;
+
+

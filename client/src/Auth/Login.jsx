@@ -99,13 +99,8 @@ const Login = () => {
                     message: "Por favor ingresa un correo electrónico válido",
                   },
                 ]}
-              > 
-                {/* Aseguramos que el atributo name este en el Input */}
-                <Input 
-                type="email" 
-                name="email"
-                placeholder="Ingresa tu correo electrónico" 
-                />
+              >
+                <Input type="email" placeholder="Ingresa tu correo electrónico" />
               </Form.Item>
 
               <Form.Item
@@ -118,10 +113,7 @@ const Login = () => {
                   },
                 ]}
               >
-                <Input.Password
-                name="password"
-                 placeholder="Ingresa tu contraseña" 
-                 />
+                <Input.Password placeholder="Ingresa tu contraseña" />
               </Form.Item>
 
               <Form.Item>

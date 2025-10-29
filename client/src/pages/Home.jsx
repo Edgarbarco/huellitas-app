@@ -280,7 +280,7 @@ const Home = () => {
                   style={{ maxWidth: 500, margin: "0 auto", textAlign: "left" }}
                   onFinish={async (values) => {
                     try {
-                      const res = await fetch("http://localhost:9000/api/contacto", {
+                      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/contacto`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify(values),

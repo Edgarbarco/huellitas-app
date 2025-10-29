@@ -49,7 +49,7 @@ const ExecutiveDashboard = () => {
     setLoading(true);
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/metrics/dashboard`,
+        `${import.meta.env.VITE_API_URL}/api/metrics/dashboard`,
         {
           headers: {
             'Authorization': `Bearer ${token}`,

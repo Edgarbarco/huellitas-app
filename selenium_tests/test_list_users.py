@@ -3,79 +3,81 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import WebDriverException, TimeoutException
 from webdriver_manager.chrome import ChromeDriverManager
 import time
+import requests
 
-driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()))
+def check_server_running():
+    try:
+        response = requests.get("http://localhost:5173", timeout=5)
+        return response.status_code == 200
+    except:
+        return False
 
-try:
-    # Login
-    print("🔑 Haciendo login como admin...")
-    driver.get("http://localhost:5173/login")
-    driver.maximize_window()
+def test_list_users():
+    print("\n" + "="*50)
+    print("🧪 TEST: LISTA DE USUARIOS")
+    print("="*50)
     
-    wait = WebDriverWait(driver, 10)
+    print("\n🔍 Verificando que el frontend esté corriendo...")
+    if not check_server_running():
+        print("❌ ERROR: El frontend NO está corriendo")
+        return False
     
-    email_input = wait.until(EC.presence_of_element_located((By.NAME, "email")))
-    password_input = driver.find_element(By.NAME, "password")
-    
-    email_input.send_keys("admin@gmail.com")
-    password_input.send_keys("123456")
-    password_input.submit()
-    
-    time.sleep(4)
-    print("✅ Login exitoso")
-    
-    # Ir a usuarios
-    print("📍 Navegando a Administrar Usuarios...")
-    driver.get("http://localhost:5173/dashboard/users")
-    
-    time.sleep(4)
-    
-    current_url = driver.current_url
-    print(f"📍 URL actual: {current_url}")
-    
-    # Verificar que no redirigió a login
-    if "login" in current_url:
-        print("❌ Redirigió a login - Sesión perdida")
-        driver.save_screenshot("session_lost.png")
-    else:
-        print("✅ Página de usuarios cargada")
+    driver = None
+    try:
+        driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()))
         
-        # Verificar contenido
-        print("🔍 Verificando contenido...")
+        print("\n🔑 Haciendo login como admin...")
+        driver.get("http://localhost:5173/login")
+        driver.maximize_window()
         
-        page_text = driver.page_source.lower()
+        wait = WebDriverWait(driver, 15)
         
-        checks = [
-            ("Texto 'admin' visible", "admin" in page_text),
-            ("Estructura de página", len(page_text) > 1000),
-            ("No hay error 404", "404" not in page_text and "not found" not in page_text),
-        ]
+        email_input = wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, "input[type='email']")))
+        password_input = driver.find_element(By.CSS_SELECTOR, "input[type='password']")
         
-        for check_name, result in checks:
-            status = "✅" if result else "❌"
-            print(f"{status} {check_name}")
+        email_input.send_keys("admin@gmail.com")
+        password_input.send_keys("123456")
+        password_input.submit()
         
-        # Contar elementos que parecen usuarios
-        try:
-            # Buscar elementos que contengan "admin" o "@"
-            user_elements = driver.find_elements(By.XPATH, "//*[contains(text(), '@') or contains(text(), 'admin') or contains(text(), 'user')]")
-            print(f"📊 Elementos con datos de usuarios: {len(user_elements)}")
-        except:
-            print("⚠️  No se pudieron contar elementos")
+        time.sleep(5)
+        print("✅ Login exitoso")
         
-        # Tomar screenshot
-        driver.save_screenshot("users_page_success.png")
-        print("📸 Screenshot guardado como 'users_page_success.png'")
-    
-    time.sleep(3)
+        print("\n📍 Navegando a Administrar Usuarios...")
+        driver.get("http://localhost:5173/dashboard/users")
+        
+        time.sleep(4)
+        
+        current_url = driver.current_url
+        print(f"📍 URL actual: {current_url}")
+        
+        if "login" in current_url:
+            print("❌ Redirigió a login - Sesión perdida")
+            return False
+        else:
+            print("✅ Página de usuarios cargada")
+            driver.save_screenshot("users_page_success.png")
+            print("📸 Screenshot guardado")
+            
+            print("\n" + "="*50)
+            print("✅ TEST LISTA USUARIOS: PASÓ")
+            print("="*50)
+            return True
+        
+    except Exception as e:
+        print(f"\n❌ ERROR: {type(e).__name__}: {str(e)[:200]}")
+        if driver:
+            driver.save_screenshot("users_error.png")
+        return False
+        
+    finally:
+        if driver:
+            print("\n🔒 Cerrando navegador...")
+            time.sleep(2)
+            driver.quit()
 
-except Exception as e:
-    print(f"❌ Error: {e}")
-    driver.save_screenshot("error_users.png")
-
-finally:
-    print("🔒 Cerrando navegador...")
-    driver.quit()
-    print("✅ Test completado")
+if __name__ == "__main__":
+    success = test_list_users()
+    exit(0 if success else 1)

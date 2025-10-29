@@ -1,62 +1,122 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Menu, Button, Divider } from 'antd';
+import {
+  HomeOutlined,
+  AppstoreOutlined,
+  UserOutlined,
+  HistoryOutlined,
+  CalendarOutlined,
+  PhoneOutlined,
+  LogoutOutlined
+} from '@ant-design/icons';
 import { useAuth } from '../contexts/AuthContext';
 
-const SIDEBAR_WIDTH = 250;
+const SIDEBAR_WIDTH = 215;
 const NAVBAR_HEIGHT = 64;
 
 const Sidebar = () => {
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleLogout = async () => {
     await logout();
     navigate('/login');
   };
 
+  // Determinar qué item está seleccionado basado en la ruta actual
+  const getSelectedKey = () => {
+    const path = location.pathname;
+    if (path.includes('/inventory')) return '2';
+    if (path.includes('/users')) return '3';
+    if (path.includes('/history')) return '4';
+    if (path.includes('/agenda')) return '5';
+    if (path.includes('/contacts')) return '6';
+    return '1'; // Dashboard
+  };
+
+  const menuItems = [
+    {
+      key: '1',
+      icon: <HomeOutlined />,
+      label: <Link to="/dashboard">Inicio</Link>,
+    },
+    {
+      key: '2',
+      icon: <AppstoreOutlined />,
+      label: <Link to="/dashboard/inventory">Inventario</Link>,
+    },
+    {
+      key: '3',
+      icon: <UserOutlined />,
+      label: <Link to="/dashboard/users">Administrar Usuarios</Link>,
+    },
+    {
+      key: '4',
+      icon: <HistoryOutlined />,
+      label: <Link to="/dashboard/history">Historial de Citas</Link>,
+    },
+    {
+      key: '5',
+      icon: <CalendarOutlined />,
+      label: <Link to="/dashboard/agenda">Agenda</Link>,
+    },
+    {
+      key: '6',
+      icon: <PhoneOutlined />,
+      label: <Link to="/dashboard/contacts">Contactos</Link>,
+    },
+  ];
+
   return (
     <div style={{
       width: SIDEBAR_WIDTH,
       height: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
-      background: '#ffff',
+      background: '#ffffff',
       position: 'fixed',
       left: 0,
       top: NAVBAR_HEIGHT,
       display: 'flex',
       flexDirection: 'column',
-      justifyContent: 'space-between'
+      justifyContent: 'space-between',
+      borderRight: '1px solid #f0f0f0',
+      overflowY: 'auto', // Permitir scroll si es necesario
+      zIndex: 100
     }}>
-      <div>
+      <div style={{ flex: 1 }}>
         <Menu
           mode="vertical"
-          style={{ height: '100%', borderRight: 0 }}
-          defaultSelectedKeys={['1']}
-        >
-          <Menu.Item key="1">
-            <Link to="/dashboard">Inicio</Link>
-          </Menu.Item>
-          <Menu.Item key="2">
-            <Link to="/dashboard/inventory">Inventario</Link>
-          </Menu.Item>
-          <Menu.Item key="3">
-            <Link to="/dashboard/users">Administrar Usuarios</Link>
-          </Menu.Item>
-          <Menu.Item key="4">
-            <Link to="/dashboard/history">Historial de Citas</Link>
-          </Menu.Item>
-          <Menu.Item key="5">
-            <Link to="/dashboard/agenda">Agenda</Link>
-          </Menu.Item>
-          <Menu.Item key="6">
-            <Link to="/dashboard/contacts">Contactos</Link>
-          </Menu.Item>
-        </Menu>
+          selectedKeys={[getSelectedKey()]}
+          items={menuItems}
+          style={{ 
+            height: '100%', 
+            borderRight: 0,
+            padding: '8px 0'
+          }}
+          // IMPORTANTE: Estos estilos aseguran que el texto no se corte
+          itemStyle={{
+            padding: '12px 16px',
+            margin: '4px 8px',
+            borderRadius: '8px',
+            height: 'auto',
+            lineHeight: '1.5',
+            whiteSpace: 'normal', // Permitir que el texto haga wrap si es muy largo
+            wordBreak: 'break-word'
+          }}
+        />
       </div>
-      <div style={{ padding: 16 }}>
-        <Divider />
-        <Button type="primary" danger block onClick={handleLogout}>
-          Cerrar sesión
+      
+      <div style={{ padding: 16, borderTop: '1px solid #f0f0f0' }}>
+        <Button 
+          type="primary" 
+          danger 
+          block 
+          onClick={handleLogout}
+          icon={<LogoutOutlined />}
+          size="large"
+        >
+          Cerrar Sesión
         </Button>
       </div>
     </div>

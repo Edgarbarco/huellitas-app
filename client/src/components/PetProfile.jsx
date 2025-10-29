@@ -59,7 +59,7 @@ const PetProfile = ({ petId, onClose }) => {
     setLoading(true);
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/pets/${petId}`,
+        `${import.meta.env.VITE_API_URL}/api/pets/${petId}`,
         {
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -124,7 +124,7 @@ const PetProfile = ({ petId, onClose }) => {
 
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/pets/${petId}/medical-record`,
+        `${import.meta.env.VITE_API_URL}/api/pets/${petId}/medical-record`,
         {
           method: 'POST',
           headers: {
@@ -151,7 +151,7 @@ const PetProfile = ({ petId, onClose }) => {
 
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/pets/${petId}/vaccination`,
+        `${import.meta.env.VITE_API_URL}/api/pets/${petId}/vaccination`,
         {
           method: 'POST',
           headers: {

@@ -113,7 +113,7 @@ const NotificationManagement = () => {
       }).toString();
 
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/notifications?${queryParams}`,
+        `${import.meta.env.VITE_API_URL}/api/notifications?${queryParams}`,
         {
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -140,7 +140,7 @@ const NotificationManagement = () => {
 
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/notifications/stats`,
+        `${import.meta.env.VITE_API_URL}/api/notifications/stats`,
         {
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -178,7 +178,7 @@ const NotificationManagement = () => {
 
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/notifications/${id}`,
+        `${import.meta.env.VITE_API_URL}/api/notifications/${id}`,
         {
           method: 'DELETE',
           headers: {
@@ -204,7 +204,7 @@ const NotificationManagement = () => {
     if (!token) return;
 
     try {
-      const url = `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/notifications/custom`;
+      const url = `${import.meta.env.VITE_API_URL}/api/notifications/custom`;
       const method = 'POST';
 
       const response = await fetch(url, {

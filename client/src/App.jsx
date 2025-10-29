@@ -20,8 +20,6 @@ import ProtectedRoute from './components/ProtectedRoute';
 const App = () => {
   const { isAuthenticated } = useAuth();
 
-  console.log("Estado de autenticación:", isAuthenticated); // Aquí verificas el estado
-
   return (
     <Router>
       <Routes>

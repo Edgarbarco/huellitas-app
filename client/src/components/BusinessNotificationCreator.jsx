@@ -142,7 +142,7 @@ const BusinessNotificationCreator = () => {
       }
 
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}${endpoint}`,
+        `${import.meta.env.VITE_API_URL}${endpoint}`,
         {
           method: 'POST',
           headers: {

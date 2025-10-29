@@ -100,7 +100,7 @@ const ContactsAdmin = () => {
     if (showLoading) setLoading(true);
     
     try {
-      const res = await fetch("http://localhost:9000/api/contacto");
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/contacto`);
       const data = await res.json();
       
       if (data.success) {
@@ -175,7 +175,7 @@ const ContactsAdmin = () => {
 
   const handleDelete = async (id) => {
     try {
-      const res = await fetch(`http://localhost:9000/api/contacto/${id}`, {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/contacto/${id}`, {
         method: "DELETE",
       });
       const data = await res.json();
@@ -331,7 +331,7 @@ const ContactsAdmin = () => {
       <div style={{ padding: '24px', background: '#f0f2f5', minHeight: '100vh' }}>
         <Card
           style={{
-            maxWidth: 1400,
+            maxWidth: 950,
             margin: "0 auto",
             borderRadius: 12,
             boxShadow: "0 2px 12px rgba(0,0,0,0.08)"

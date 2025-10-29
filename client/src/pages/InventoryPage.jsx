@@ -35,7 +35,7 @@ const InventoryPage = () => {
   const fetchProductos = async () => {
     setLoading(true);
     try {
-      const res = await axios.get("http://localhost:9000/api/products", {
+      const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/products`, {
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
       });
       setProductos(res.data.data || []);
@@ -80,7 +80,7 @@ const InventoryPage = () => {
     try {
       const tokenData = JSON.parse(localStorage.getItem('userData'));
       const token = tokenData?.userToken || localStorage.getItem('token');
-      await axios.delete(`http://localhost:9000/api/products/${id}`, {
+      await axios.delete(`${import.meta.env.VITE_API_URL}/api/products/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       message.success("Producto eliminado");
@@ -108,14 +108,14 @@ const InventoryPage = () => {
 
       if (editing) {
         await axios.put(
-          `http://localhost:9000/api/products/${editing._id}`, 
+         `${import.meta.env.VITE_API_URL}/api/products/${editing._id}`, 
           formattedValues, 
           { headers: { Authorization: `Bearer ${token}` } }
         );
         message.success("Producto actualizado");
       } else {
         await axios.post(
-          "http://localhost:9000/api/products", 
+          `${import.meta.env.VITE_API_URL}/api/products`, 
           formattedValues, 
           { headers: { Authorization: `Bearer ${token}` } }
         );
@@ -167,7 +167,7 @@ const InventoryPage = () => {
 
   return (
     <div>
-      <Card style={{ maxWidth: 1100, margin: "0 auto", borderRadius: 12 }}>
+      <Card style={{ maxWidth: 950, margin: "0 auto", borderRadius: 12 }}>
         <Title level={2} style={{ marginBottom: 24, textAlign: "center" }}>
           Inventario
         </Title>
